@@ -6,516 +6,559 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MATIX: LORDS</title>
 <style>
+:root{--gold:#e7c16c;--glass:rgba(14,24,28,.88);--line:rgba(235,210,150,.42)}
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#8bd0ee;font-family:Arial;color:white}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172d35;font-family:system-ui,-apple-system,Segoe UI,Arial;color:#f7f0dc;touch-action:none}
 #game{position:fixed;inset:0}
-#top{position:fixed;top:7px;left:7px;right:7px;display:flex;gap:4px;z-index:5}
-.stat{background:#102c25ed;border:1px solid #80cda0;border-radius:9px;padding:7px 2px;font-size:10px;text-align:center;flex:1}
-.stat b{display:block;color:#ffe58a;font-size:16px;margin-top:3px}
-#panel{position:fixed;bottom:7px;left:7px;right:7px;background:#102c25f2;border:1px solid #75c99a;border-radius:15px;padding:10px;z-index:5}
-#selected{font-weight:bold;color:#ffe58a;margin-bottom:7px;font-size:14px}
-.controls{display:flex;gap:6px;flex-wrap:wrap}
-input,select,button{border:0;border-radius:8px;padding:10px;font-size:13px}
-input,select{background:#f2f5e9;color:#14251d;min-width:0;flex:1;width:25%}
-button{background:#d6a63d;color:#17251b;font-weight:bold;flex:1}
-button:active{transform:scale(.97)}
-#message{font-size:11px;color:#d8efdd;margin-top:7px;min-height:15px}
-#hint{position:fixed;top:61px;left:0;right:0;text-align:center;color:#163e2c;text-shadow:0 1px white;font-size:12px;z-index:3;pointer-events:none}
+canvas{display:block}
+#top{position:fixed;top:env(safe-area-inset-top,0px);left:8px;right:8px;display:flex;gap:6px;z-index:5;padding-top:7px;pointer-events:none}
+.stat{flex:1;min-width:0;text-align:center;padding:7px 3px 6px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(155deg,rgba(31,48,48,.94),rgba(10,19,22,.9));box-shadow:0 4px 14px #07101466;backdrop-filter:blur(8px);font-size:9px;letter-spacing:1px;color:#c9c7b6}
+.stat b{display:block;margin-top:2px;color:#f3d68e;font-size:17px;line-height:1.1;font-weight:800;letter-spacing:0}
+#hint{position:fixed;top:64px;left:0;right:0;text-align:center;color:#fff3d0;text-shadow:0 2px 5px #10251e;font-size:11px;z-index:3;pointer-events:none}
+#panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;padding:11px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(22,36,37,.96),rgba(9,17,20,.96));box-shadow:0 8px 26px #0008;backdrop-filter:blur(12px)}
+#selected{font-size:13px;font-weight:800;color:#f1d38c;margin:0 0 8px}
+.controls{display:flex;gap:6px}
+.controls+ .controls{margin-top:6px}
+select,input,button{min-width:0;border:1px solid #ffffff20;border-radius:9px;padding:10px 8px;font-size:12px;font-weight:700}
+select,input{background:#e9e5d6;color:#182321;flex:1;width:25%}
+button{background:linear-gradient(180deg,#e7c575,#b88b3e);color:#201b11;flex:1}
+#message{font-size:10px;color:#d7e3d6;margin-top:8px;min-height:14px}
+#brand{position:fixed;right:12px;top:100px;color:#fff7d6;font-size:10px;letter-spacing:2px;text-shadow:0 2px 5px #000;z-index:2;opacity:.7;pointer-events:none}
+@media(min-width:700px){#panel{left:50%;right:auto;transform:translateX(-50%);width:520px}#top{left:50%;right:auto;transform:translateX(-50%);width:520px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="top">
-<div class="stat">ALTIN<b id="gold">500</b></div>
-<div class="stat">ASKER<b id="army">100</b></div>
-<div class="stat">KALE<b id="castles">1</b></div>
-<div class="stat">SEVİYE<b id="level">1</b></div>
+ <div class="stat">ALTIN<b id="gold">500</b></div>
+ <div class="stat">ORDU<b id="army">100</b></div>
+ <div class="stat">KALE<b id="castles">1</b></div>
+ <div class="stat">SEVİYE<b id="level">1</b></div>
 </div>
-<div id="hint">Haritayı sürükle • Yakınlaştır • Kaleye dokun</div>
+<div id="hint">Haritayı sürükle · İki parmakla yakınlaştır · Kaleye dokun</div>
+<div id="brand">MATIX REALMS</div>
 <div id="panel">
-<div id="selected">MATIX Krallığı</div>
-<div class="controls">
-<select id="unit">
-<option value="infantry">Piyade</option>
-<option value="archer">Okçu</option>
-<option value="cavalry">Süvari</option>
-<option value="siege">Kuşatma</option>
-</select>
-<input id="amount" type="number" min="1" value="20" placeholder="Asker">
-<button onclick="attack()">SALDIR</button>
-</div>
-<div class="controls" style="margin-top:6px">
-<button onclick="train()">ASKER EĞİT</button>
-<button onclick="upgrade()">KALEYİ GELİŞTİR</button>
-</div>
-<div id="message">Krallığını büyütmek için düşman kalelerini fethet!</div>
+ <div id="selected">MATIX Krallığı</div>
+ <div class="controls">
+  <select id="unit">
+   <option value="infantry">Piyade</option>
+   <option value="archer">Okçu</option>
+   <option value="cavalry">Süvari</option>
+   <option value="siege">Kuşatma</option>
+  </select>
+  <input id="amount" type="number" min="1" value="20" placeholder="Asker">
+  <button onclick="attack()">SALDIR</button>
+ </div>
+ <div class="controls">
+  <button onclick="train()">ASKER EĞİT</button>
+  <button onclick="upgrade()">KALEYİ GELİŞTİR</button>
+ </div>
+ <div id="message">Krallığını büyütmek için düşman kalelerini fethet!</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
+(() => {
+'use strict';
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8bd0ee);
-scene.fog=new THREE.Fog(0x8bd0ee,80,180);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);
-camera.position.set(0,43,55);
+scene.background=new THREE.Color(0x9db8b6);
+scene.fog=new THREE.Fog(0x9db8b6,95,190);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,350);
+camera.position.set(0,67,78);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.getElementById("game").appendChild(renderer.domElement);
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.08;
+document.getElementById('game').appendChild(renderer.domElement);
 
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0,0);
 controls.enableDamping=true;
-controls.maxPolarAngle=Math.PI/2.15;
-controls.minDistance=22;
-controls.maxDistance=100;
+controls.dampingFactor=.07;
+controls.minDistance=28;
+controls.maxDistance=115;
+controls.maxPolarAngle=Math.PI/2.12;
+controls.update();
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x507b42,1.4));
-const sun=new THREE.DirectionalLight(0xffffff,1.3);
-sun.position.set(-30,60,25);
+scene.add(new THREE.HemisphereLight(0xe9f5ff,0x465c37,1.45));
+const sun=new THREE.DirectionalLight(0xffedcf,2.15);
+sun.position.set(-45,75,35);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.camera.left=-90;
+sun.shadow.camera.right=90;
+sun.shadow.camera.top=90;
+sun.shadow.camera.bottom=-90;
+sun.shadow.bias=-.00025;
 scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9dc7d7,.55);
+fill.position.set(45,30,-45);
+scene.add(fill);
 
-const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.9});
-const grass=mat(0x69b94f);
-const water=mat(0x39b9dc);
-const stone=mat(0x9b9d91);
+const mat=(color,roughness=.88,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mats={
+grass:[mat(0x537f42),mat(0x648c49),mat(0x78964e),mat(0x456f3d)],
+darkGrass:mat(0x365d38),
+dirt:mat(0x8b7650),
+stone:mat(0x898b83),
+stoneLight:mat(0xb1b0a3),
+stoneDark:mat(0x555d59),
+roof:mat(0x586b70),
+wood:mat(0x68452b),
+woodLight:mat(0x987044),
+gold:mat(0xc6a04e,.45,.35),
+water:mat(0x3d91a5,.24,.1),
+snow:mat(0xe5e6dc),
+leaf:[mat(0x254d32),mat(0x356b3b),mat(0x477743),mat(0x5c8547)]
+};
 
-const ground=new THREE.Mesh(new THREE.CircleGeometry(65,96),grass);
-ground.rotation.x=-Math.PI/2;
-ground.scale.set(1,1,.82);
-ground.receiveShadow=true;
-scene.add(ground);
-
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(300,300),water);
-sea.rotation.x=-Math.PI/2;
-sea.position.y=-.5;
-scene.add(sea);
-
+function mesh(geo,material,parent,x=0,y=0,z=0){
+ const o=new THREE.Mesh(geo,material);
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ if(parent)parent.add(o);
+ return o;
+}
 function box(parent,x,y,z,sx,sy,sz,material){
-const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-parent.add(m);
-return m;
+ return mesh(new THREE.BoxGeometry(sx,sy,sz),material,parent,x,y,z);
+}
+function heightAt(x,z){
+ return Math.sin(x*.13)*.55+Math.cos(z*.16)*.42+Math.sin((x+z)*.09)*.35;
+}
+function terrainColor(h,x,z){
+ const c=new THREE.Color(h<-.15?0x4b7440:h<.45?0x628b49:0x789354);
+ const n=(Math.sin(x*2.4+z*1.7)*.025);
+ c.offsetHSL(0,n,n);
+ return c;
 }
 
-/* DAHA ZENGİN ORMANLAR */
-function tree(x,z,scale=1){
-const g=new THREE.Group();
-const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.13,.2,1.3,7),mat(0x76502d));
-trunk.position.y=.65;
-g.add(trunk);
+const N=125,extent=66,positions=[],colors=[],indices=[];
+for(let iz=0;iz<=N;iz++){
+ for(let ix=0;ix<=N;ix++){
+  const x=(ix/N*2-1)*extent,z=(iz/N*2-1)*extent;
+  const edge=Math.max(Math.abs(x),Math.abs(z))/extent;
+  const h=heightAt(x,z)*(1-Math.max(0,edge-.65)*1.2);
+  positions.push(x,h,z);
+  const c=terrainColor(h,x,z);
+  colors.push(c.r,c.g,c.b);
+ }
+}
+for(let z=0;z<N;z++){
+ for(let x=0;x<N;x++){
+  const a=z*(N+1)+x,b=a+1,c=a+N+1,d=c+1;
+  indices.push(a,c,b,b,c,d);
+ }
+}
+const terrainGeo=new THREE.BufferGeometry();
+terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+terrainGeo.setIndex(indices);
+terrainGeo.computeVertexNormals();
+const terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+const terrain=mesh(terrainGeo,terrainMat,scene,0,-.5,0);
+terrain.receiveShadow=true;
 
-const color=[0x247c35,0x318e3c,0x176b30,0x438e32][Math.floor(Math.random()*4)];
-const crown=new THREE.Mesh(
-new THREE.ConeGeometry(.9,2.3,8),mat(color));
-crown.position.y=2;
-g.add(crown);
-g.scale.setScalar(scale);
-g.position.set(x,0,z);
-scene.add(g);
+const sea=mesh(new THREE.PlaneGeometry(500,500),mats.water,scene,0,-3,0);
+sea.rotation.x=-Math.PI/2;
+sea.receiveShadow=false;
+
+for(let i=0;i<75;i++){
+ const a=Math.random()*Math.PI*2,r=64+Math.random()*4;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const rock=mesh(new THREE.DodecahedronGeometry(.8+Math.random()*1.7,0),mat(0x777e75),scene,x,-.2,z);
+ rock.scale.set(1.3,.65,1);
+ rock.rotation.y=Math.random()*6;
 }
 
-function mountain(x,z,s){
-const m=new THREE.Mesh(
-new THREE.ConeGeometry(s,s*1.7,7),mat(0x788b76));
-m.position.set(x,s*.8,z);
-m.castShadow=true;
-scene.add(m);
-const snow=new THREE.Mesh(
-new THREE.ConeGeometry(s*.35,s*.65,7),mat(0xe9f2e9));
-snow.position.set(x,s*1.55,z);
-scene.add(snow);
+const riverPts=[
+ new THREE.Vector3(-58,0,-12),
+ new THREE.Vector3(-35,.05,-4),
+ new THREE.Vector3(-15,.04,8),
+ new THREE.Vector3(4,.04,4),
+ new THREE.Vector3(22,.04,-9),
+ new THREE.Vector3(42,.04,-17),
+ new THREE.Vector3(58,.02,-11)
+];
+const riverCurve=new THREE.CatmullRomCurve3(riverPts);
+mesh(new THREE.TubeGeometry(riverCurve,100,2.25,10,false),mats.water,scene);
+
+const bankMat=mat(0x9b9165);
+for(const side of [-1,1]){
+ const pts=riverCurve.getPoints(100);
+ for(let i=2;i<pts.length-2;i+=4){
+  const p=pts[i],t=riverCurve.getTangent(i/pts.length);
+  const nx=-t.z*side,nz=t.x*side;
+  mesh(new THREE.DodecahedronGeometry(.55+Math.random()*.35,0),bankMat,scene,p.x+nx*2.2,.05,p.z+nz*2.2);
+ }
 }
 
-for(let i=0;i<230;i++){
-let a=Math.random()*Math.PI*2;
-let r=10+Math.random()*51;
-let x=Math.cos(a)*r,z=Math.sin(a)*r*.82;
-if(Math.abs(x)<8&&Math.abs(z)<8)continue;
-tree(x,z,.7+Math.random()*.6);
+function makeTree(x,z,s=1,type=0){
+ const g=new THREE.Group();
+ g.position.set(x,heightAt(x,z),z);
+ g.scale.setScalar(s);
+ mesh(new THREE.CylinderGeometry(.12,.22,1.7,7),mats.wood,g,0,.85,0);
+ if(type===1){
+  for(let k=0;k<3;k++){
+   mesh(new THREE.ConeGeometry(.9-k*.18,1.45,7),mats.leaf[(k+1)%4],g,0,1.65+k*.65,0);
+  }
+ }else{
+  for(let k=0;k<4;k++){
+   const a=k*Math.PI/2+.4;
+   mesh(new THREE.CylinderGeometry(.07,.1,.9,5),mats.wood,g,Math.cos(a)*.3,1.45,Math.sin(a)*.3).rotation.z=Math.cos(a)*.7;
+  }
+  mesh(new THREE.IcosahedronGeometry(1.05,1),mats.leaf[Math.floor(Math.random()*4)],g,0,2.2,0);
+  mesh(new THREE.IcosahedronGeometry(.72,1),mats.leaf[Math.floor(Math.random()*4)],g,.45,2.55,.1);
+ }
+ scene.add(g);
+ return g;
 }
 
-for(let i=0;i<25;i++){
-let a=i/25*Math.PI*2;
-let r=48+Math.random()*9;
-mountain(Math.cos(a)*r,Math.sin(a)*r*.82,2+Math.random()*3);
+for(let i=0;i<190;i++){
+ const a=Math.random()*Math.PI*2,r=17+Math.random()*43;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r*.82;
+ if(Math.hypot(x,z)<12)continue;
+ if(Math.abs(x)<7&&Math.abs(z)<7)continue;
+ if(Math.abs(x)<3&&z>-18&&z<18)continue;
+ makeTree(x,z,.7+Math.random()*.65,Math.random()<.3?1:0);
 }
 
-const river=new THREE.Mesh(
-new THREE.TorusGeometry(30,.8,8,100,Math.PI*.65),water);
-river.rotation.x=Math.PI/2;
-river.rotation.z=-.5;
-river.position.set(0,.03,0);
-scene.add(river);
+for(let i=0;i<28;i++){
+ const a=i/28*Math.PI*2,r=49+Math.random()*9;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r*.82;
+ const g=new THREE.Group();
+ g.position.set(x,heightAt(x,z),z);
+ const h=2.8+Math.random()*4;
+ mesh(new THREE.DodecahedronGeometry(h,1),mat(0x707a72),g,0,h*.55,0).scale.set(1,.95,.9);
+ mesh(new THREE.ConeGeometry(h*.42,h*.7,7),mats.snow,g,0,h*1.25,0);
+ scene.add(g);
+}
 
-/* OYUN VERİLERİ */
-let gold=500,level=1,xp=0,owned=1;
-let selected=null;
+const roadMat=mat(0x9b8964);
+function addRoad(a,b){
+ const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+ const r=mesh(new THREE.BoxGeometry(.8,.12,len),roadMat,scene,(a.x+b.x)/2,heightAt((a.x+b.x)/2,(a.z+b.z)/2)+.06,(a.z+b.z)/2);
+ r.rotation.y=Math.atan2(dx,dz);
+}
+
+let gold=500,level=1,xp=0,owned=1,selected=null,busy=false;
 const troops={infantry:100,archer:0,cavalry:0,siege:0};
 const unitInfo={
-infantry:{name:"Piyade",cost:50,power:1,color:0x315fba},
-archer:{name:"Okçu",cost:80,power:1.5,color:0x8b5d28},
-cavalry:{name:"Süvari",cost:120,power:2,color:0x553b9b},
-siege:{name:"Kuşatma",cost:180,power:3,color:0x555555}
+ infantry:{name:'Piyade',cost:50,power:1,color:0x315fba},
+ archer:{name:'Okçu',cost:80,power:1.5,color:0x8b5d28},
+ cavalry:{name:'Süvari',cost:120,power:2,color:0x553b9b},
+ siege:{name:'Kuşatma',cost:180,power:3,color:0x555b5a}
 };
+let castles=[],moving=[],enemyMoving=[],lastEnemyAttack=Date.now();
 
-let castles=[],moving=[],busy=false;
-let enemyMoving=[];
-let lastEnemyAttack=0;
-
-function flag(parent,color){
-const pole=new THREE.Mesh(
-new THREE.CylinderGeometry(.07,.07,3,7),mat(0x55452c));
-pole.position.set(0,3.3,0);
-parent.add(pole);
-const cloth=new THREE.Mesh(
-new THREE.BoxGeometry(1.35,.8,.08),mat(color));
-cloth.position.set(.65,4.1,0);
-parent.add(cloth);
-return cloth;
+function makeFlag(parent,color){
+ mesh(new THREE.CylinderGeometry(.045,.06,2.8,7),mats.gold,parent,0,4.05,0);
+ const cloth=mesh(new THREE.PlaneGeometry(1.25,.72),mat(color,.7),parent,.61,4.72,0);
+ cloth.material.side=THREE.DoubleSide;
+ return cloth;
 }
 
-/* KALELER */
 function makeCastle(x,z,player=false){
-const g=new THREE.Group();
-g.position.set(x,0,z);
-scene.add(g);
+ const g=new THREE.Group();
+ g.position.set(x,heightAt(x,z),z);
+ scene.add(g);
+ const stoneM=mat(0x92958d),lightM=mat(0xb9b9aa),darkM=mat(0x5d625d);
+ const color=player?0x267bd5:0xb43b36;
+ mesh(new THREE.CylinderGeometry(3.5,3.8,.28,24),mat(player?0x477fa5:0x8b5145),g,0,.12,0);
+ box(g,0,.7,0,4.2,1.1,4.2,stoneM);
+ box(g,0,1.28,0,3.4,.16,3.4,lightM);
+ box(g,0,1.85,-1.85,4.1,1.25,.48,stoneM);
+ box(g,0,1.85,1.85,4.1,1.25,.48,stoneM);
+ box(g,-1.85,1.85,0,.48,1.25,3.3,stoneM);
+ box(g,1.85,1.85,0,.48,1.25,3.3,stoneM);
 
-const capMaterial=mat(player?0x267bd5:0xb43b36);
-const padMaterial=mat(player?0x4a9dff:0xc94b40);
+ for(let i=-1;i<=1;i++){
+  box(g,i*1.25,2.58,-1.85,.38,.28,.5,lightM);
+  box(g,i*1.25,2.58,1.85,.38,.28,.5,lightM);
+  box(g,-1.85,2.58,i*1.05,.5,.28,.38,lightM);
+  box(g,1.85,2.58,i*1.05,.5,.28,.38,lightM);
+ }
 
-box(g,0,.6,0,4,1.2,4,stone);
-box(g,0,1.3,0,2.5,.3,2.5,mat(0x777a73));
+ const caps=[];
+ for(const dx of [-1.75,1.75]){
+  for(const dz of [-1.75,1.75]){
+   mesh(new THREE.CylinderGeometry(.62,.72,2.75,10),stoneM,g,dx,2.05,dz);
+   mesh(new THREE.CylinderGeometry(.69,.69,.22,10),lightM,g,dx,3.45,dz);
+   const roof=mesh(new THREE.ConeGeometry(.78,1.15,10),mat(player?0x315c88:0x74413a),g,dx,4.12,dz);
+   caps.push(roof);
+   for(let k=0;k<4;k++){
+    const a=k*Math.PI/2;
+    box(g,dx+Math.cos(a)*.43,3.67,dz+Math.sin(a)*.43,.18,.38,.18,lightM);
+   }
+   box(g,dx,2.2,dz+.625,.18,.65,.05,darkM);
+  }
+ }
 
-const caps=[];
-for(let dx of [-1.7,1.7]){
-for(let dz of [-1.7,1.7]){
-const tower=new THREE.Mesh(
-new THREE.CylinderGeometry(.65,.72,3,8),stone);
-tower.position.set(dx,2.1,dz);
-tower.castShadow=true;
-g.add(tower);
+ box(g,0,1.35,2.12,1.18,1.5,.16,mats.wood);
+ mesh(new THREE.TorusGeometry(.58,.12,8,16,Math.PI),darkM,g,0,2.08,2.13).rotation.z=Math.PI;
+ box(g,0,1.55,2.23,.12,.95,.08,mats.gold);
+ box(g,0,2.15,0,1.65,1.8,1.65,lightM);
+ mesh(new THREE.ConeGeometry(1.15,1.15,4),mat(0x665c4b),g,0,3.62,0).rotation.y=Math.PI/4;
 
-const cap=new THREE.Mesh(
-new THREE.ConeGeometry(.8,1.2,8),capMaterial);
-cap.position.set(dx,4.2,dz);
-g.add(cap);
-caps.push(cap);
-}}
-
-box(g,0,1.5,-2.1,1.3,2,.3,stone);
-box(g,0,.55,2.03,1.1,1.1,.15,mat(0x513522));
-
-const f=flag(g,player?0x2277ff:0xe33b35);
-const pad=new THREE.Mesh(
-new THREE.CylinderGeometry(3.2,3.2,.12,32),padMaterial);
-pad.position.y=.08;
-g.add(pad);
-
-const obj={
-group:g,flag:f,player,
-defense:player?0:5+Math.floor(Math.random()*16),
-x,z,caps,pad
-};
-castles.push(obj);
-return obj;
+ const flag=makeFlag(g,player?0x267bd5:0xb43b36);
+ const pad=mesh(new THREE.CylinderGeometry(3.7,3.7,.1,32),mat(player?0x397fbd:0xa3483f),g,0,.04,0);
+ pad.material.transparent=true;
+ pad.material.opacity=.28;
+ const obj={group:g,flag,player,defense:player?0:6+Math.floor(Math.random()*17),x,z,caps,pad};
+ castles.push(obj);
+ return obj;
 }
 
 function setOwnership(c,player){
-c.player=player;
-const color=player?0x267bd5:0xb43b36;
-c.flag.material=mat(player?0x2277ff:0xe33b35);
-c.pad.material=mat(player?0x4a9dff:0xc94b40);
-c.caps.forEach(cap=>cap.material=mat(color));
+ c.player=player;
+ c.flag.material=mat(player?0x267bd5:0xb43b36);
+ c.pad.material=mat(player?0x397fbd:0xa3483f);
+ c.pad.material.transparent=true;
+ c.pad.material.opacity=.28;
+ c.caps.forEach(v=>v.material=mat(player?0x315c88:0x74413a));
 }
 
 const home=makeCastle(0,0,true);
 let placed=0;
 while(placed<49){
-let a=Math.random()*Math.PI*2;
-let r=12+Math.random()*39;
-let x=Math.cos(a)*r,z=Math.sin(a)*r*.82;
-if(Math.abs(x)>48||Math.abs(z)>40)continue;
-if(castles.some(c=>Math.hypot(c.x-x,c.z-z)<7))continue;
-if(Math.abs(x)<9&&Math.abs(z)<9)continue;
-makeCastle(x,z);
-placed++;
+ const a=Math.random()*Math.PI*2,r=13+Math.random()*38;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r*.82;
+ if(Math.abs(x)>47||Math.abs(z)>39||Math.hypot(x,z)<11)continue;
+ if(castles.some(c=>Math.hypot(c.x-x,c.z-z)<8))continue;
+ makeCastle(x,z);
+ placed++;
 }
+for(let i=1;i<castles.length;i+=5)addRoad(castles[i],castles[Math.min(i+1,castles.length-1)]);
 selected=castles[1];
 
 function refresh(){
-document.getElementById("gold").textContent=Math.floor(gold);
-document.getElementById("army").textContent=
-Object.values(troops).reduce((a,b)=>a+b,0);
-document.getElementById("castles").textContent=owned;
-document.getElementById("level").textContent=level;
+ document.getElementById('gold').textContent=Math.floor(gold);
+ document.getElementById('army').textContent=Object.values(troops).reduce((a,b)=>a+b,0);
+ document.getElementById('castles').textContent=owned;
+ document.getElementById('level').textContent=level;
 }
-function say(t){document.getElementById("message").textContent=t;}
-
+function say(t){document.getElementById('message').textContent=t}
 function choose(c){
-selected=c;
-document.getElementById("selected").textContent=
-c.player?"MATIX Krallığı":"Düşman Kalesi • Savunma: "+c.defense;
-say(c.player?"Bu senin kalen.":"Hedef seçildi. Asker göndererek fethedebilirsin.");
+ selected=c;
+ document.getElementById('selected').textContent=c.player?'MATIX Krallığı':'Düşman Kalesi · Savunma: '+c.defense;
+ say(c.player?'Bu senin kalen.':'Hedef seçildi. Birlik göndererek fethedebilirsin.');
 }
-
 function train(){
-const type=document.getElementById("unit").value;
-const info=unitInfo[type];
-if(gold<info.cost){say("Yeterli altının yok!");return;}
-gold-=info.cost;
-troops[type]+=10;
-say("10 "+info.name+" eğitildi!");
-refresh();
+ const type=document.getElementById('unit').value,info=unitInfo[type];
+ if(gold<info.cost){say('Yeterli altının yok!');return}
+ gold-=info.cost;
+ troops[type]+=10;
+ say('10 '+info.name+' eğitildi!');
+ refresh();
 }
-
 function upgrade(){
-let cost=200*level;
-if(gold<cost){say("Geliştirme için "+cost+" altın gerekiyor.");return;}
-gold-=cost;
-level++;
-xp+=20;
-say("Kaleni geliştirdin! Seviye "+level);
-refresh();
+ const cost=200*level;
+ if(gold<cost){say('Geliştirme için '+cost+' altın gerekiyor.');return}
+ gold-=cost;
+ level++;
+ xp+=20;
+ say('Kaleni geliştirdin! Seviye '+level);
+ refresh();
 }
 
-/* FARKLI GÖRÜNÜMLÜ BİRLİKLER */
-function createSoldier(type){
-const info=unitInfo[type];
-const g=new THREE.Group();
-const body=new THREE.Mesh(
-new THREE.CylinderGeometry(.17,.23,.65,8),mat(info.color));
-body.position.y=.55;
-body.castShadow=true;
-g.add(body);
+function createSoldier(type,enemy=false){
+ const g=new THREE.Group();
+ const armor=mat(enemy?0x8e3730:unitInfo[type].color,.58,.25);
+ const steel=mat(0x9da9a8,.38,.65);
+ const skin=mat(0xc99b75);
+ const leather=mat(0x473629);
+ if(type==='cavalry'){
+  const horse=mesh(new THREE.CapsuleGeometry(.34,.85,4,8),mat(enemy?0x553b32:0x684b35),g,0,.62,0);
+  horse.rotation.z=Math.PI/2;
+  mesh(new THREE.SphereGeometry(.28,10,8),mat(0x684b35),g,.48,.95,-.05);
+  for(const x of [-.24,.24]){
+   for(const z of [-.3,.3]){
+    mesh(new THREE.CylinderGeometry(.055,.07,.62,6),leather,g,x,.25,z);
+   }
+  }
+ }
+ const y=type==='cavalry'?1.35:0;
+ mesh(new THREE.CylinderGeometry(.2,.28,.68,9),armor,g,0,.82+y,0);
+ mesh(new THREE.SphereGeometry(.2,12,10),skin,g,0,1.3+y,0);
+ const helm=mesh(new THREE.SphereGeometry(.23,12,8),steel,g,0,1.46+y,0);
+ helm.scale.y=.56;
+ mesh(new THREE.BoxGeometry(.38,.09,.08),steel,g,0,1.38+y,.18);
 
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.19,10,10),mat(0xe5bd91));
-head.position.y=1;
-g.add(head);
+ for(const side of [-1,1]){
+  mesh(new THREE.SphereGeometry(.16,8,7),steel,g,side*.27,.99+y,0);
+  const arm=mesh(new THREE.CylinderGeometry(.07,.09,.48,7),armor,g,side*.3,.72+y,.02);
+  arm.rotation.z=side*.25;
+  mesh(new THREE.CylinderGeometry(.075,.09,.48,7),leather,g,side*.13,.25+y,0);
+ }
 
-const helmet=new THREE.Mesh(
-new THREE.SphereGeometry(.2,10,8),mat(0xd4b34d));
-helmet.scale.y=.45;
-helmet.position.y=1.13;
-g.add(helmet);
-
-const legs=[];
-for(let side of [-1,1]){
-const leg=new THREE.Mesh(
-new THREE.CylinderGeometry(.07,.09,.42,7),mat(0x333b40));
-leg.position.set(side*.12,.2,0);
-g.add(leg);
-legs.push(leg);
-}
-
-if(type==="archer"){
-const bow=new THREE.Mesh(
-new THREE.TorusGeometry(.22,.035,5,12,Math.PI),mat(0x70451e));
-bow.position.set(.27,.65,0);
-g.add(bow);
-}
-if(type==="cavalry"){
-const horse=new THREE.Mesh(
-new THREE.BoxGeometry(.65,.45,.9),mat(0x70451e));
-horse.position.y=.3;
-g.add(horse);
-}
-if(type==="siege"){
-const shield=new THREE.Mesh(
-new THREE.BoxGeometry(.55,.7,.12),mat(0x777777));
-shield.position.set(0,.65,.25);
-g.add(shield);
-}
-g.userData.legs=legs;
-return g;
+ if(type==='archer'){
+  const bow=mesh(new THREE.TorusGeometry(.28,.035,6,16,Math.PI),mats.wood,g,.32,.92+y,.05);
+  bow.rotation.z=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.025,.025,.7,5),steel,g,.28,.94+y,.1).rotation.z=Math.PI/2;
+ }else if(type==='siege'){
+  mesh(new THREE.BoxGeometry(.5,.7,.12),steel,g,0,.85+y,.3);
+  mesh(new THREE.CircleGeometry(.12,8),mat(0xb28a3c),g,0,.85+y,.37);
+ }else{
+  const sword=mesh(new THREE.BoxGeometry(.07,.68,.055),steel,g,.38,.85+y,.03);
+  sword.rotation.z=-.35;
+  mesh(new THREE.BoxGeometry(.2,.07,.1),mats.gold,g,.38,.53+y,.03);
+ }
+ g.userData.walk=Math.random()*6;
+ return g;
 }
 
 function attack(){
-if(busy){say("Bir savaş devam ediyor!");return;}
-if(!selected||selected.player){say("Önce düşman kalesi seç.");return;}
+ if(busy){say('Bir savaş devam ediyor!');return}
+ if(!selected||selected.player){say('Önce düşman kalesi seç.');return}
+ const type=document.getElementById('unit').value;
+ const n=Math.floor(Number(document.getElementById('amount').value));
+ if(!Number.isFinite(n)||n<1){say('Geçerli asker sayısı gir.');return}
+ if(troops[type]<n){say('Yeterli birliğin yok.');return}
 
-const type=document.getElementById("unit").value;
-const n=Math.floor(Number(document.getElementById("amount").value));
+ const target=selected,info=unitInfo[type];
+ troops[type]-=n;
+ busy=true;
+ refresh();
+ say(info.name+' birliği kaleye ilerliyor!');
 
-if(!Number.isFinite(n)||n<1){say("Geçerli asker sayısı gir.");return;}
-if(troops[type]<n){say("Yeterli birliğin yok.");return;}
+ const start=new THREE.Vector3(home.x,heightAt(home.x,home.z),home.z);
+ const end=new THREE.Vector3(target.x,heightAt(target.x,target.z),target.z);
 
-const target=selected,info=unitInfo[type];
-troops[type]-=n;
-busy=true;
-refresh();
-say(info.name+" birliği kaleye ilerliyor!");
-
-const start=new THREE.Vector3(home.x,0,home.z);
-const end=new THREE.Vector3(target.x,0,target.z);
-
-for(let i=0;i<Math.min(n,18);i++){
-const soldier=createSoldier(type);
-const offset=(i%6-2.5)*.55;
-soldier.position.set(start.x+offset,.0,start.z+Math.floor(i/6)*.6);
-scene.add(soldier);
-moving.push({
-mesh:soldier,start:soldier.position.clone(),
-end:end.clone(),progress:0,target,n,type,info,offset
-});
-}
+ for(let i=0;i<Math.min(n,16);i++){
+  const soldier=createSoldier(type);
+  const offset=(i%4-1.5)*.65;
+  soldier.position.set(start.x+offset,start.y,start.z+Math.floor(i/4)*.65);
+  scene.add(soldier);
+  moving.push({mesh:soldier,start:soldier.position.clone(),end:end.clone(),progress:0,target,n,type,info,offset});
+ }
 }
 
 function finishBattle(target,n,type,info){
-const defense=target.defense;
-const power=n*info.power;
-
-if(power>defense){
-if(!target.player){
-setOwnership(target,true);
-owned++;
-}
-target.defense=0;
-const survivors=Math.max(1,n-Math.ceil(defense/info.power));
-troops[type]+=survivors;
-gold+=100;
-xp+=50;
-while(xp>=100){xp-=100;level++;}
-say("ZAFER! Kale fethedildi! +100 altın ve XP kazandın!");
-}else{
-troops[type]+=Math.floor(n*.25);
-target.defense=Math.max(1,defense-Math.floor(power*.35));
-say("Saldırı başarısız! Birliklerin geri çekildi.");
-}
-busy=false;
-refresh();
-choose(target);
+ const defense=target.defense,power=n*info.power;
+ if(power>defense){
+  if(!target.player){setOwnership(target,true);owned++}
+  target.defense=0;
+  const survivors=Math.max(1,n-Math.ceil(defense/info.power));
+  troops[type]+=survivors;
+  gold+=100;
+  xp+=50;
+  while(xp>=100){xp-=100;level++}
+  say('ZAFER! Kale fethedildi! +100 altın kazandın!');
+ }else{
+  troops[type]+=Math.floor(n*.25);
+  target.defense=Math.max(1,defense-Math.floor(power*.35));
+  say('Saldırı başarısız! Birliklerin geri çekildi.');
+ }
+ busy=false;
+ refresh();
+ choose(target);
 }
 
-/* DÜŞMAN SALDIRISI */
 function enemyAttack(){
-const targets=castles.filter(c=>c.player);
-if(!targets.length)return;
-
-const target=targets[Math.floor(Math.random()*targets.length)];
-const n=5+Math.floor(Math.random()*12);
-const start=castles.find(c=>!c.player);
-if(!start)return;
-
-say("DİKKAT! Düşman ordusu kalene saldırıyor!");
-
-const from=new THREE.Vector3(start.x,0,start.z);
-const to=new THREE.Vector3(target.x,0,target.z);
-
-for(let i=0;i<Math.min(n,8);i++){
-const soldier=createSoldier("infantry");
-soldier.children[0].material=mat(0xb52f2f);
-soldier.position.set(from.x+(Math.random()-.5)*2,0,from.z);
-scene.add(soldier);
-enemyMoving.push({
-mesh:soldier,start:soldier.position.clone(),
-end:to.clone(),progress:0,target,n
-});
-}
+ const targets=castles.filter(c=>c.player);
+ const start=castles.find(c=>!c.player);
+ if(!targets.length||!start)return;
+ const target=targets[Math.floor(Math.random()*targets.length)];
+ const n=5+Math.floor(Math.random()*12);
+ say('DİKKAT! Düşman ordusu kalene saldırıyor!');
+ const from=new THREE.Vector3(start.x,heightAt(start.x,start.z),start.z);
+ const to=new THREE.Vector3(target.x,heightAt(target.x,target.z),target.z);
+ for(let i=0;i<Math.min(n,7);i++){
+  const s=createSoldier('infantry',true);
+  s.position.set(from.x+(Math.random()-.5)*2,from.y,from.z);
+  scene.add(s);
+  enemyMoving.push({mesh:s,start:s.position.clone(),end:to.clone(),progress:0,target,n});
+ }
 }
 
 function resolveEnemyAttack(target,n){
-const defense=troops.infantry+troops.archer+troops.cavalry+troops.siege;
-const loss=Math.min(defense,Math.ceil(n*.7));
-let remaining=loss;
-for(const type of ["infantry","archer","cavalry","siege"]){
-const take=Math.min(troops[type],remaining);
-troops[type]-=take;
-remaining-=take;
-}
-say("Düşman saldırdı! "+loss+" asker kaybettin.");
-refresh();
+ const total=Object.values(troops).reduce((a,b)=>a+b,0);
+ const loss=Math.min(total,Math.ceil(n*.7));
+ let remaining=loss;
+ for(const type of ['infantry','archer','cavalry','siege']){
+  const take=Math.min(troops[type],remaining);
+  troops[type]-=take;
+  remaining-=take;
+ }
+ say('Düşman saldırdı! '+loss+' asker kaybettin.');
+ refresh();
 }
 
-/* ANİMASYON */
+const clock=new THREE.Clock();
 function animate(){
-requestAnimationFrame(animate);
-const dt=.016;
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
 
-for(let i=moving.length-1;i>=0;i--){
-const s=moving[i];
-s.progress+=dt*.22;
-const p=Math.min(1,s.progress);
-s.mesh.position.x=THREE.MathUtils.lerp(s.start.x,s.end.x+s.offset,p);
-s.mesh.position.z=THREE.MathUtils.lerp(s.start.z,s.end.z,p);
-s.mesh.position.y=.15+Math.abs(Math.sin(p*30))*.12;
-s.mesh.rotation.y=Math.atan2(s.end.x-s.start.x,s.end.z-s.start.z);
-s.mesh.userData.legs.forEach((leg,j)=>{
-leg.rotation.x=Math.sin(p*45+j*Math.PI)*.6;
-});
-if(p>=1){
-scene.remove(s.mesh);
-moving.splice(i,1);
-if(!moving.some(v=>v.target===s.target)){
-finishBattle(s.target,s.n,s.type,s.info);
-}
-}
-}
+ for(let i=moving.length-1;i>=0;i--){
+  const s=moving[i];
+  s.progress+=dt*.24;
+  const p=Math.min(1,s.progress);
+  s.mesh.position.x=THREE.MathUtils.lerp(s.start.x,s.end.x+s.offset,p);
+  s.mesh.position.z=THREE.MathUtils.lerp(s.start.z,s.end.z,p);
+  s.mesh.position.y=heightAt(s.mesh.position.x,s.mesh.position.z)+Math.abs(Math.sin(p*35))*.12;
+  s.mesh.rotation.y=Math.atan2(s.end.x-s.start.x,s.end.z-s.start.z);
+  s.mesh.userData.walk+=dt*12;
+  s.mesh.rotation.z=Math.sin(s.mesh.userData.walk)*.035;
+  if(p>=1){
+   scene.remove(s.mesh);
+   moving.splice(i,1);
+   if(!moving.some(v=>v.target===s.target))finishBattle(s.target,s.n,s.type,s.info);
+  }
+ }
 
-for(let i=enemyMoving.length-1;i>=0;i--){
-const s=enemyMoving[i];
-s.progress+=dt*.18;
-const p=Math.min(1,s.progress);
-s.mesh.position.lerpVectors(s.start,s.end,p);
-s.mesh.position.y=.15+Math.abs(Math.sin(p*25))*.1;
-if(p>=1){
-scene.remove(s.mesh);
-enemyMoving.splice(i,1);
-if(!enemyMoving.some(v=>v.target===s.target)){
-resolveEnemyAttack(s.target,s.n);
-}
-}
-}
-
-controls.update();
-renderer.render(scene,camera);
+ for(let i=enemyMoving.length-1;i>=0;i--){
+  const s=enemyMoving[i];
+  s.progress+=dt*.19;
+  const p=Math.min(1,s.progress);
+  s.mesh.position.lerpVectors(s.start,s.end,p);
+  s.mesh.position.y=heightAt(s.mesh.position.x,s.mesh.position.z)+Math.abs(Math.sin(p*28))*.1;
+  if(p>=1){
+   scene.remove(s.mesh);
+   enemyMoving.splice(i,1);
+   if(!enemyMoving.some(v=>v.target===s.target))resolveEnemyAttack(s.target,s.n);
+  }
+ }
+ controls.update();
+ renderer.render(scene,camera);
 }
 animate();
 
-const ray=new THREE.Raycaster();
-const mouse=new THREE.Vector2();
-renderer.domElement.addEventListener("pointerdown",e=>{
-const rect=renderer.domElement.getBoundingClientRect();
-mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
-mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
-ray.setFromCamera(mouse,camera);
-const hits=ray.intersectObjects(castles.map(c=>c.group),true);
-if(hits.length){
-let obj=hits[0].object;
-while(obj.parent&&!castles.some(c=>c.group===obj))obj=obj.parent;
-const c=castles.find(c=>c.group===obj);
-if(c)choose(c);
-}
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerup',e=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ ray.setFromCamera(pointer,camera);
+ const hits=ray.intersectObjects(castles.map(c=>c.group),true);
+ if(hits.length){
+  let obj=hits[0].object;
+  while(obj.parent&&!castles.some(c=>c.group===obj))obj=obj.parent;
+  const c=castles.find(c=>c.group===obj);
+  if(c)choose(c);
+ }
 });
 
-/* EKONOMİ VE DÜŞMAN TAKVİMİ */
+setInterval(()=>{gold+=owned*2;refresh()},10000);
 setInterval(()=>{
-gold+=owned*2;
-refresh();
-},10000);
-
-setInterval(()=>{
-if(Date.now()-lastEnemyAttack>35000){
-lastEnemyAttack=Date.now();
-if(owned>0)enemyAttack();
-}
+ if(Date.now()-lastEnemyAttack>35000){
+  lastEnemyAttack=Date.now();
+  if(owned>0)enemyAttack();
+ }
 },5000);
-
 refresh();
 
-addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+})();
 </script>
 </body>
 </html>
