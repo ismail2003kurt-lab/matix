@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>MATIX Cloud Droid</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:25px 18px;background:#090d18;color:white;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;margin:15px 0 40px}
+.logo{background:linear-gradient(135deg,#718cff,#4de0d0);color:#07111f;padding:13px;border-radius:15px;font-size:23px;font-weight:bold}
+h1{font-size:27px;margin:0}
+small{color:#91a0bd}
+.card{background:#152139;border:1px solid #344461;border-radius:25px;padding:22px;margin-top:22px}
+.phone{height:260px;width:175px;margin:25px auto;border:5px solid #64718b;border-radius:28px;background:#090d18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+.android{font-size:55px;color:#62dccc}
+button{width:100%;padding:16px;border:0;border-radius:14px;margin-top:12px;font-size:16px;font-weight:bold;background:linear-gradient(100deg,#718cff,#4de0d0);color:#07111f}
+.info{padding:14px 0;border-bottom:1px solid #344461;display:flex;justify-content:space-between;font-size:14px}
+#message{color:#ffd078;font-size:13px;line-height:1.5;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">M</div>
+<div><h1>MATIX</h1><small>CLOUD DROID</small></div>
+</header>
+
+<h1>Android deneyimin, her yerde.</h1>
+<p><small>Kişisel bulut Android kontrol panelin.</small></p>
+
+<div class="card">
+<small>VIRTUAL DEVICE · MATIX-01</small>
+<div class="phone">
+<div class="android">◈</div>
+<b>MATIX ANDROID</b>
+<small>Sunucu bağlantısı bekleniyor</small>
+</div>
+<center style="color:#ffc76a">● ÇEVRİMDIŞI</center>
+<button onclick="connect()">CİHAZA BAĞLAN</button>
+<div id="message"></div>
+</div>
+
+<div class="card">
+<h3>Cihaz ayarları</h3>
+<div class="info"><span>Görüntü kalitesi</span><b>1080p</b></div>
+<div class="info"><span>Oyun</span><b>Boom Beach</b></div>
+<div class="info"><span>Kontrol</span><b>Dokunmatik</b></div>
+<div class="info"><span>Durum</span><b>Kurulum bekliyor</b></div>
+</div>
+
+<p><small>MATIX kişisel Cloud Droid · İlk sürüm</small></p>
+
+<script>
+function connect(){
+document.getElementById("message").innerText=
+"Henüz Android sunucusu bağlanmadı. Gerçek oyun bağlantısını sonraki aşamada kuracağız.";
+}
+</script>
+</body>
+</html>
