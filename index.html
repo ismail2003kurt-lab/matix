@@ -4,87 +4,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>MATIX Cloud Droid</title>
+<title>MATIX: LORDS</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:25px 18px;background:#090d18;color:white;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;gap:12px;margin:15px 0 35px}
-.logo{background:linear-gradient(135deg,#718cff,#4de0d0);color:#07111f;padding:13px;border-radius:15px;font-size:23px;font-weight:bold}
-h1{font-size:27px;margin:0}
-small{color:#91a0bd}
-.card{background:#152139;border:1px solid #344461;border-radius:25px;padding:22px;margin-top:22px}
-.phone{height:240px;width:175px;margin:25px auto;border:5px solid #64718b;border-radius:28px;background:#090d18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
-.android{font-size:55px;color:#62dccc}
-button{width:100%;padding:16px;border:0;border-radius:14px;margin-top:12px;font-size:16px;font-weight:bold;background:linear-gradient(100deg,#718cff,#4de0d0);color:#07111f}
-input{width:100%;padding:15px;border-radius:12px;border:1px solid #52627e;background:#090d18;color:white;font-size:14px;margin-top:12px}
-#message{color:#ffd078;font-size:13px;line-height:1.5;margin-top:15px}
-.info{padding:14px 0;border-bottom:1px solid #344461;display:flex;justify-content:space-between;font-size:14px}
+body{margin:0;background:#101820;color:white;font-family:Arial}
+header{padding:14px;background:#172b35;display:flex;justify-content:space-between;font-weight:bold}
+#map{width:100%;height:68vh;display:block}
+.panel{padding:12px;background:#172b35}
+button{background:#b58b43;color:white;border:0;padding:12px;border-radius:8px;margin:4px;font-weight:bold}
+#info{color:#f4d28a;padding:8px}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">M</div>
-<div><h1>MATIX</h1><small>CLOUD DROID</small></div>
-</header>
-
-<h1>Android deneyimin, her yerde.</h1>
-<p><small>Kişisel bulut Android kontrol panelin.</small></p>
-
-<div class="card">
-<small>VIRTUAL DEVICE · MATIX-01</small>
-<div class="phone">
-<div class="android">◈</div>
-<b>MATIX ANDROID</b>
-<small>Phonebox bağlantısı bekleniyor</small>
+<header><span>⚔ MATIX: LORDS</span><span>🪙 <b id="gold">500</b></span></header>
+<div class="panel">🏰 Kale: MATIX &nbsp; 🪖 Asker: <b id="troops">100</b> &nbsp; ⭐ Seviye 1</div>
+<div id="map"></div>
+<div class="panel">
+<div id="info">Haritadan bir bölge seç.</div>
+<button onclick="sendArmy()">⚔ Ordu gönder</button>
+<button onclick="train()">🪖 10 asker eğit (50 altın)</button>
 </div>
-<center style="color:#ffc76a">● BAĞLANTI BEKLİYOR</center>
-</div>
-<div class="card">
-<h3>Redfinger VIP</h3>
-<p><small>Bulut Android telefonunu aç.</small></p>
-<button onclick="window.open('https://www.cloudemulator.net/sign-in.htm','_blank','noopener,noreferrer')">
-REDFINGER'I AÇ
-<div class="card">
-<h3>Android bağlantısı</h3>
-<p><small>Phonebox'tan aldığın Share Live bağlantısını buraya yapıştır.</small></p>
-<input id="liveLink" type="url" placeholder="https://...">
-<button onclick="connect()">ANDROID'E BAĞLAN</button>
-<div id="message"></div>
-</div>
-
-<div class="card">
-<h3>Cihaz ayarları</h3>
-<div class="info"><span>Görüntü hedefi</span><b>1080p</b></div>
-<div class="info"><span>Oyun</span><b>Boom Beach</b></div>
-<div class="info"><span>Kontrol</span><b>Phonebox Live</b></div>
-</div>
-
-<p><small>MATIX kişisel Cloud Droid</small></p>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-function connect(){
-const field=document.getElementById("liveLink");
-const message=document.getElementById("message");
-const link=field.value.trim();
-
-if(!link){
-message.innerText="Önce Phonebox bağlantısını yapıştır.";
-return;
+const map=document.getElementById("map");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83b9ce);
+scene.fog=new THREE.Fog(0x83b9ce,35,90);
+const camera=new THREE.PerspectiveCamera(45,map.clientWidth/map.clientHeight,.1,200);
+camera.position.set(22,25,28);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(map.clientWidth,map.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+map.appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI/2.1;
+scene.add(new THREE.HemisphereLight(0xffffff,0x526044,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(10,25,10);scene.add(sun);
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x347e9b}));
+ocean.rotation.x=-Math.PI/2;ocean.position.y=-1;scene.add(ocean);
+const land=new THREE.Mesh(new THREE.CylinderGeometry(19,20,1.8,64),new THREE.MeshStandardMaterial({color:0x638d4b}));
+land.position.y=0;scene.add(land);
+const regions=[];
+const colors=[0x8da85b,0x9caa64,0x789d58,0xb0a36a,0x739b69,0x9eaa70];
+for(let i=0;i<6;i++){
+ let a=i*Math.PI/3;
+ let x=Math.cos(a)*9,z=Math.sin(a)*9;
+ let r=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,.15,6),new THREE.MeshStandardMaterial({color:colors[i],roughness:1}));
+ r.position.set(x,.98,z);r.rotation.y=a;
+ r.userData={name:"Bölge "+(i+1)};scene.add(r);regions.push(r);
 }
-
-try{
-const url=new URL(link);
-if(url.protocol!=="https:"){
-message.innerText="Güvenlik için HTTPS bağlantısı kullan.";
-return;
+function tree(x,z){
+ let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1,6),new THREE.MeshStandardMaterial({color:0x654329}));
+ trunk.position.set(x,1.5,z);scene.add(trunk);
+ let top=new THREE.Mesh(new THREE.ConeGeometry(.8,2,7),new THREE.MeshStandardMaterial({color:0x245b36}));
+ top.position.set(x,2.7,z);scene.add(top);
 }
-window.open(url.href,"_blank","noopener,noreferrer");
-message.innerText="Bağlantı yeni sekmede açılmaya çalışıyor.";
-}catch(e){
-message.innerText="Geçerli bir bağlantı gir.";
+for(let i=0;i<45;i++){
+ let a=Math.random()*Math.PI*2,r=12+Math.random()*5;
+ tree(Math.cos(a)*r,Math.sin(a)*r);
 }
+function block(x,y,z,sx,sy,sz,color){
+ let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color}));
+ m.position.set(x,y,z);scene.add(m);return m;
 }
+block(0,2,0,3,3,3,0xb9b09a);
+block(0,4,0,1.2,1.5,1.2,0x8e4935);
+for(let i=0;i<4;i++){
+ let a=i*Math.PI/2;
+ block(Math.cos(a)*1.7,2.2,Math.sin(a)*1.7,.7,4,.7,0xc8bea5);
+}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let selected=null;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+ mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ ray.setFromCamera(mouse,camera);
+ let hits=ray.intersectObjects(regions);
+ if(hits.length){selected=hits[0].object;document.getElementById("info").textContent=selected.userData.name+" seçildi. Ordu gönderebilirsin.";}
+});
+let gold=500,troops=100;
+function train(){
+ if(gold<50){alert("Yeterli altın yok!");return;}
+ gold-=50;troops+=10;update();
+}
+function sendArmy(){
+ if(!selected){alert("Önce haritadan bir bölge seç!");return;}
+ if(troops<10){alert("Yeterli asker yok!");return;}
+ troops-=10;update();
+ document.getElementById("info").textContent="Ordun yola çıktı! Bölgeye ulaştı ve zafer kazandı!";
+ gold+=100;update();
+}
+function update(){
+ document.getElementById("gold").textContent=gold;
+ document.getElementById("troops").textContent=troops;
+}
+function animate(){
+ requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);
+}
+animate();
+window.addEventListener("resize",()=>{
+ camera.aspect=map.clientWidth/map.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(map.clientWidth,map.clientHeight);
+});
 </script>
 </body>
 </html>
