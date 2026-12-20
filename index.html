@@ -11,13 +11,14 @@ body{margin:0;background:#101811;color:#eee7d2;font-family:Arial}
 header{height:55px;background:#17251b;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #566344}
 .logo{font-weight:900;letter-spacing:1.5px;color:#d6bb78}
 .stats{display:flex;justify-content:space-around;background:#202e22;padding:12px 4px;font-size:12px}
-#map{height:66vh;min-height:380px;background:#183c35;overflow:hidden}
+#map{height:59vh;min-height:340px;background:#183c35;overflow:hidden}
 #map canvas{display:block}
 .panel{background:#17251b;padding:12px;border-top:1px solid #48553c}
-#info{font-size:13px;min-height:34px;color:#e1c98c;line-height:1.5}
-.actions{display:flex;gap:7px}
-button{flex:1;background:linear-gradient(#8c7544,#51442b);border:1px solid #b69a5c;color:white;border-radius:5px;padding:13px 5px;font-weight:bold}
-button:active{opacity:.7}
+#info{font-size:13px;min-height:35px;color:#e1c98c;line-height:1.5}
+.actions{display:flex;gap:7px;margin-top:8px}
+button{flex:1;background:linear-gradient(#8c7544,#51442b);border:1px solid #b69a5c;color:white;border-radius:5px;padding:12px 5px;font-weight:bold}
+input{width:100%;background:#263629;color:white;border:1px solid #8d9b70;border-radius:5px;padding:12px;font-size:17px;margin-top:7px}
+label{font-size:12px;color:#c5c9b5}
 .small{text-align:center;font-size:10px;color:#a6ad9b;margin-top:8px}
 </style>
 </head>
@@ -26,19 +27,25 @@ button:active{opacity:.7}
  <div class="logo">⚔ MATIX: LORDS</div>
  <div>🪙 <b id="gold">500</b></div>
 </header>
+
 <div class="stats">
  <span>🏰 Kale: <b id="owned">1</b>/50</span>
  <span>🪖 Asker: <b id="troops">100</b></span>
  <span>⭐ Seviye: <b id="level">1</b></span>
 </div>
+
 <div id="map"></div>
+
 <div class="panel">
- <div id="info">Haritadan bir düşman kalesi seç.</div>
+ <div id="info">Haritadan bir kale seçerek saldırı hazırlayabilirsin.</div>
+ <label for="armyCount">Saldırıya göndereceğin asker sayısı:</label>
+ <input id="armyCount" type="number" min="1" max="100" value="10">
  <div class="actions">
   <button onclick="attack()">⚔ SALDIR</button>
   <button onclick="train()">🪖 ASKER EĞİT</button>
  </div>
- <div class="small">Haritayı sürükle • Yakınlaştırmak için iki parmak kullan</div>
+ <div class="small" id="income">Kale geliri: dakikada 6 altın</div>
+ <div class="small">Haritayı sürükle • İki parmakla yakınlaştır</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -95,8 +102,7 @@ function makeCone(parent,x,y,z,r,h,color){
 
 // Deniz
 const sea=new THREE.Mesh(
- new THREE.PlaneGeometry(220,220),
- mat(0x174b50,.5)
+ new THREE.PlaneGeometry(220,220),mat(0x174b50,.5)
 );
 sea.rotation.x=-Math.PI/2;
 sea.position.y=-1.5;
@@ -104,28 +110,29 @@ scene.add(sea);
 
 // Büyük yeşil ada
 const land=new THREE.Mesh(
- new THREE.CylinderGeometry(38,40,3,96),
- mat(0x456b3e)
+ new THREE.CylinderGeometry(38,40,3,96),mat(0x456b3e)
 );
 land.position.y=-.2;
 land.receiveShadow=true;
 scene.add(land);
 
 const grass=new THREE.Mesh(
- new THREE.CylinderGeometry(36.8,37.5,.3,96),
- mat(0x6d944d)
+ new THREE.CylinderGeometry(36.8,37.5,.3,96),mat(0x6d944d)
 );
 grass.position.y=1.35;
 grass.receiveShadow=true;
 scene.add(grass);
 
-// Yeşil arazi parçaları
+// Yeşil arazi
 for(let i=0;i<95;i++){
  const a=Math.random()*Math.PI*2;
  const r=Math.random()*34;
  const patch=new THREE.Mesh(
   new THREE.CircleGeometry(.5+Math.random()*1.5,8),
-  new THREE.MeshStandardMaterial({color:Math.random()>.5?0x789b51:0x527b43,side:THREE.DoubleSide})
+  new THREE.MeshStandardMaterial({
+   color:Math.random()>.5?0x789b51:0x527b43,
+   side:THREE.DoubleSide
+  })
  );
  patch.rotation.x=-Math.PI/2;
  patch.position.set(Math.cos(a)*r,1.52,Math.sin(a)*r);
@@ -158,24 +165,21 @@ const river=new THREE.Mesh(
 );
 scene.add(river);
 
-// Ormanlar
+// Orman
 function tree(x,z,s){
  const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.12*s,.2*s,.9*s,6),
-  mat(0x493323)
+  new THREE.CylinderGeometry(.12*s,.2*s,.9*s,6),mat(0x493323)
  );
  trunk.position.set(x,1.8*s,z);
  scene.add(trunk);
  const leaves=new THREE.Mesh(
-  new THREE.ConeGeometry(.85*s,2*s,7),
-  mat(0x23482c)
+  new THREE.ConeGeometry(.85*s,2*s,7),mat(0x23482c)
  );
  leaves.position.set(x,2.8*s,z);
  leaves.castShadow=true;
  scene.add(leaves);
  const top=new THREE.Mesh(
-  new THREE.ConeGeometry(.58*s,1.5*s,7),
-  mat(0x315c34)
+  new THREE.ConeGeometry(.58*s,1.5*s,7),mat(0x315c34)
  );
  top.position.set(x,3.65*s,z);
  scene.add(top);
@@ -183,11 +187,10 @@ function tree(x,z,s){
 for(let i=0;i<150;i++){
  const a=Math.random()*Math.PI*2;
  const r=12+Math.random()*23;
- const x=Math.cos(a)*r,z=Math.sin(a)*r;
- tree(x,z,.65+Math.random()*.55);
+ tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.55);
 }
 
-// Kale yapımı
+// Kaleler
 const castles=[];
 function createCastle(x,z,index){
  const group=new THREE.Group();
@@ -195,19 +198,14 @@ function createCastle(x,z,index){
  scene.add(group);
 
  const enemy=index!==0;
- const flagMat=mat(enemy?0x982f2b:0x285d9b);
-
- // Kale duvarları
  makeBox(group,0,.9,0,2.8,1.8,2.8,0xb9ad8e);
  makeBox(group,0,1.95,0,1.6,.5,1.6,0x74604b);
 
- // Dört kule
  for(let i=0;i<4;i++){
   const a=i*Math.PI/2+Math.PI/4;
   const tx=Math.cos(a)*1.35,tz=Math.sin(a)*1.35;
   const tower=new THREE.Mesh(
-   new THREE.CylinderGeometry(.4,.48,2.8,8),
-   mat(0xc6b99a)
+   new THREE.CylinderGeometry(.4,.48,2.8,8),mat(0xc6b99a)
   );
   tower.position.set(tx,1.65,tz);
   tower.castShadow=true;
@@ -215,28 +213,30 @@ function createCastle(x,z,index){
   makeCone(group,tx,3.25,tz,.57,.9,0x554334);
  }
 
- // Ana kule
  makeBox(group,0,2.2,0,1.3,2.7,1.3,0xc5b99a);
  makeCone(group,0,3.9,0,.9,1.3,0x584435);
 
- // Bayrak direği
  const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.045,.045,2.2,6),
-  mat(0xd1bd8d)
+  new THREE.CylinderGeometry(.045,.045,2.2,6),mat(0xd1bd8d)
  );
  pole.position.set(0,5,0);
  group.add(pole);
+
  const flag=new THREE.Mesh(
   new THREE.PlaneGeometry(.95,.5),
-  new THREE.MeshStandardMaterial({color:enemy?0x982f2b:0x285d9b,side:THREE.DoubleSide})
+  new THREE.MeshStandardMaterial({
+   color:enemy?0x982f2b:0x285d9b,side:THREE.DoubleSide
+  })
  );
  flag.position.set(.48,5.55,0);
  group.add(flag);
 
- // Seçilebilir zemin
  const pad=new THREE.Mesh(
   new THREE.CircleGeometry(2.4,24),
-  new THREE.MeshBasicMaterial({color:enemy?0x9a3730:0x3975a6,transparent:true,opacity:.18,side:THREE.DoubleSide})
+  new THREE.MeshBasicMaterial({
+   color:enemy?0x9a3730:0x3975a6,
+   transparent:true,opacity:.18,side:THREE.DoubleSide
+  })
  );
  pad.rotation.x=-Math.PI/2;
  pad.position.y=.05;
@@ -244,41 +244,37 @@ function createCastle(x,z,index){
  pad.userData.castleIndex=index;
 
  const data={
-  index:index,x:x,z:z,group:group,flag:flag,pad:pad,
+  index,x,z,group,flag,pad,
   owner:!enemy,
-  defense:5+Math.floor(Math.random()*5),
+  defense:index===0?0:5+Math.floor(Math.random()*16),
   name:index===0?"MATIX Başkenti":"Kale "+index
  };
  castles.push(data);
  return data;
 }
 
-// 50 kale: merkezde senin başkentin, çevrede 49 düşman kalesi
+// 50 kale
 createCastle(0,0,0);
 const goldenAngle=2.399963;
 for(let i=1;i<50;i++){
  const radius=7+Math.sqrt(i/49)*27;
  const angle=i*goldenAngle;
- const x=Math.cos(angle)*radius;
- const z=Math.sin(angle)*radius;
- createCastle(x,z,i);
+ createCastle(Math.cos(angle)*radius,Math.sin(angle)*radius,i);
 }
 
-// Oyuncu ordusu
+// Ordu
 const army=new THREE.Group();
 scene.add(army);
 for(let i=0;i<7;i++){
  const x=(i%3)*.38-.38;
  const z=Math.floor(i/3)*.4-.4;
  const body=new THREE.Mesh(
-  new THREE.CylinderGeometry(.13,.18,.55,7),
-  mat(0x294f80)
+  new THREE.CylinderGeometry(.13,.18,.55,7),mat(0x294f80)
  );
  body.position.set(x,.35,z);
  army.add(body);
  const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.14,8,8),
-  mat(0xc5a27c)
+  new THREE.SphereGeometry(.14,8,8),mat(0xc5a27c)
  );
  head.position.set(x,.72,z);
  army.add(head);
@@ -294,6 +290,7 @@ ring.rotation.x=-Math.PI/2;
 ring.visible=false;
 scene.add(ring);
 
+// Oyun değerleri
 let selected=null;
 let moving=false;
 let gold=500;
@@ -301,35 +298,40 @@ let troops=100;
 let level=1;
 let owned=1;
 let target=new THREE.Vector3();
+let sentTroops=0;
 
 const ray=new THREE.Raycaster();
 const mouse=new THREE.Vector2();
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- const rect=renderer.domElement.getBoundingClientRect();
- mouse.x=(e.clientX-rect.left)/rect.width*2-1;
- mouse.y=-(e.clientY-rect.top)/rect.height*2+1;
- ray.setFromCamera(mouse,camera);
- const pads=castles.map(c=>c.pad);
- const hits=ray.intersectObjects(pads);
- if(hits.length){
-  const index=hits[0].object.userData.castleIndex;
-  selected=castles[index];
-  ring.position.set(selected.x,1.7,selected.z);
-  ring.visible=true;
-  document.getElementById("info").textContent=
-   selected.name+" • "+(selected.owner?"Senin kalen":"Düşman kalesi")+
-   " • Savunma: "+(selected.owner?"Sende":selected.defense+" asker")+
-   ".";
- }
-});
+const armyInput=document.getElementById("armyCount");
 
 function update(){
  document.getElementById("gold").textContent=gold;
  document.getElementById("troops").textContent=troops;
  document.getElementById("level").textContent=level;
  document.getElementById("owned").textContent=owned;
+ document.getElementById("income").textContent=
+  "Kale geliri: dakikada "+(owned*6)+" altın";
+ armyInput.max=troops;
+ if(Number(armyInput.value)>troops)armyInput.value=troops;
 }
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ const rect=renderer.domElement.getBoundingClientRect();
+ mouse.x=(e.clientX-rect.left)/rect.width*2-1;
+ mouse.y=-(e.clientY-rect.top)/rect.height*2+1;
+ ray.setFromCamera(mouse,camera);
+ const hits=ray.intersectObjects(castles.map(c=>c.pad));
+ if(hits.length){
+  const index=hits[0].object.userData.castleIndex;
+  selected=castles[index];
+  ring.position.set(selected.x,1.7,selected.z);
+  ring.visible=true;
+  document.getElementById("info").textContent=
+   selected.name+" | "+
+   (selected.owner?"Senin kalen":"Düşman kalesi")+
+   " | Savunma: "+(selected.owner?"Sende":selected.defense+" asker");
+ }
+});
 
 function train(){
  if(gold<50){
@@ -338,6 +340,7 @@ function train(){
  }
  gold-=50;
  troops+=10;
+ armyInput.value=10;
  update();
  document.getElementById("info").textContent="10 yeni asker orduna katıldı!";
 }
@@ -355,40 +358,52 @@ function attack(){
   alert("Bu kale zaten senin!");
   return;
  }
- if(troops<10){
-  alert("Saldırı için en az 10 askerin olmalı.");
+
+ sentTroops=Math.floor(Number(armyInput.value));
+ if(!Number.isFinite(sentTroops)||sentTroops<1){
+  alert("Göndermek istediğin asker sayısını yaz.");
   return;
  }
- troops-=10;
+ if(sentTroops>troops){
+  alert("Bu kadar askerin yok. Mevcut asker: "+troops);
+  return;
+ }
+
+ troops-=sentTroops;
  update();
  target.set(selected.x,1.6,selected.z);
  moving=true;
  document.getElementById("info").textContent=
-  selected.name+" kalesine ordun ilerliyor...";
+  sentTroops+" asker "+selected.name+" kalesine ilerliyor...";
 }
 
 function finishBattle(){
  moving=false;
  if(!selected)return;
 
- // Prototip savaş hesabı
- const attackers=10;
- if(attackers>selected.defense){
+ const defense=selected.defense;
+
+ if(sentTroops>defense){
+  const survivors=sentTroops-defense;
   selected.owner=true;
+  selected.defense=0;
   selected.flag.material.color.set(0x285d9b);
   selected.pad.material.color.set(0x3975a6);
   owned++;
   level++;
   gold+=100;
-  troops+=8;
+  troops+=survivors;
   update();
   document.getElementById("info").textContent=
-   "🏆 ZAFER! "+selected.name+" artık senin! +100 altın, +8 asker.";
+   "🏆 ZAFER! "+selected.name+" artık senin! "+
+   survivors+" asker geri döndü. +100 altın kazandın.";
  }else{
-  troops+=5;
+  const survivors=Math.floor(sentTroops*.25);
+  troops+=survivors;
   update();
   document.getElementById("info").textContent=
-   "⚔ Saldırı başarısız oldu. Ordunun bir kısmı geri döndü. Daha fazla asker eğit.";
+   "⚔ Saldırı başarısız! Düşman savunması "+defense+
+   " askerdi. "+survivors+" asker geri döndü.";
  }
 }
 
@@ -412,11 +427,19 @@ function animate(){
 }
 animate();
 
+// Her 10 saniyede sahip olunan kale başına 1 altın
+setInterval(()=>{
+ gold+=owned;
+ update();
+},10000);
+
 window.addEventListener("resize",()=>{
  camera.aspect=map.clientWidth/map.clientHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(map.clientWidth,map.clientHeight);
 });
+
+update();
 </script>
 </body>
 </html>
